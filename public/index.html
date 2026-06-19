@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rate the Nomad PO ✈️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy: #0D1B2A; --deep: #091422; --gold: #F4A300; --gold-light: #FFD166;
+      --coral: #FF6B6B; --jade: #2EC4B6; --cream: #FFF8F0; --card-bg: #112233; --muted: #8899AA;
+    }
+    body {
+      background: var(--navy); font-family: 'Inter', sans-serif;
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 24px; overflow-x: hidden; position: relative;
+    }
+    .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .star { position: absolute; background: white; border-radius: 50%;
+      animation: twinkle var(--dur, 3s) ease-in-out infinite; opacity: 0; }
+    @keyframes twinkle { 0%,100%{opacity:0;transform:scale(0.8)} 50%{opacity:var(--op,0.8);transform:scale(1)} }
+    .shooting-star {
+      position: fixed; top:-10px; left:-10px; width:3px; height:80px;
+      background: linear-gradient(to bottom, transparent, var(--gold), white);
+      border-radius:2px; transform:rotate(45deg); opacity:0; pointer-events:none; z-index:999;
+    }
+    .shooting-star.animate { animation: shoot 1s ease-out forwards; }
+    @keyframes shoot { 0%{opacity:1;left:-80px;top:10vh} 100%{opacity:0;left:110vw;top:60vh} }
+    .card {
+      position:relative; z-index:1; background:var(--card-bg);
+      border:1px solid rgba(244,163,0,0.2); border-radius:24px; padding:40px 36px;
+      max-width:520px; width:100%;
+      box-shadow:0 0 60px rgba(244,163,0,0.08),0 0 0 1px rgba(255,255,255,0.04);
+    }
+    .badge {
+      display:inline-flex; align-items:center; gap:6px;
+      background:rgba(244,163,0,0.12); border:1px solid rgba(244,163,0,0.3);
+      border-radius:999px; padding:4px 12px;
+      font-size:11px; font-weight:600; letter-spacing:0.08em; color:var(--gold);
+      text-transform:uppercase; margin-bottom:16px;
+    }
+    h1 { font-family:'Pacifico',cursive; font-size:clamp(26px,6vw,34px); color:var(--cream); line-height:1.2; margin-bottom:6px; }
+    h1 span { color:var(--gold); }
+    .subtitle { color:var(--muted); font-size:14px; line-height:1.6; margin-bottom:28px; }
+    .subtitle em { color:var(--jade); font-style:normal; }
+    .divider { border:none; height:1px; background:linear-gradient(to right,transparent,rgba(244,163,0,0.2),transparent); margin:28px 0; }
+    .section-label {
+      font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--gold);
+      margin-bottom:12px; display:flex; align-items:center; gap:8px;
+    }
+    .section-label::after { content:''; flex:1; height:1px; background:rgba(244,163,0,0.15); }
+    .stars-row { display:flex; gap:8px; margin-bottom:8px; }
+    .star-btn {
+      background:none; border:none; cursor:pointer; font-size:36px; line-height:1;
+      transition:transform 0.15s ease; color:rgba(255,255,255,0.1); padding:4px;
+    }
+    .star-btn:hover,.star-btn.active { color:var(--gold); }
+    .star-btn:hover { transform:scale(1.2) rotate(-5deg); }
+    .star-btn.active { animation:pop 0.2s ease; }
+    @keyframes pop { 0%{transform:scale(1)} 50%{transform:scale(1.35) rotate(10deg)} 100%{transform:scale(1)} }
+    .star-joke { font-size:13px; color:var(--jade); min-height:20px; font-style:italic; margin-bottom:20px; transition:opacity 0.3s; }
+    .field-group { margin-bottom:20px; }
+    label { display:block; font-size:13px; font-weight:600; color:var(--cream); margin-bottom:8px; }
+    label .emoji { font-style:normal; margin-right:4px; }
+    textarea {
+      width:100%; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1);
+      border-radius:12px; padding:14px 16px; color:var(--cream);
+      font-family:'Inter',sans-serif; font-size:14px; line-height:1.6;
+      resize:vertical; min-height:80px; outline:none; transition:border-color 0.2s,box-shadow 0.2s;
+    }
+    textarea::placeholder { color:var(--muted); }
+    textarea:focus { border-color:rgba(244,163,0,0.4); box-shadow:0 0 0 3px rgba(244,163,0,0.08); }
+    .privacy {
+      display:flex; align-items:center; gap:8px;
+      background:rgba(46,196,182,0.07); border:1px solid rgba(46,196,182,0.2);
+      border-radius:10px; padding:10px 14px; font-size:12px; color:var(--jade); margin-bottom:24px;
+    }
+    .submit-btn {
+      width:100%; background:linear-gradient(135deg,var(--gold),#e6920a);
+      border:none; border-radius:14px; padding:16px;
+      font-family:'Pacifico',cursive; font-size:18px; color:var(--deep);
+      cursor:pointer; transition:transform 0.15s ease,box-shadow 0.2s;
+      box-shadow:0 4px 20px rgba(244,163,0,0.3);
+    }
+    .submit-btn:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(244,163,0,0.4); }
+    .submit-btn:active { transform:translateY(0); }
+    .submit-btn:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+    .error-msg { color:var(--coral); font-size:13px; margin-top:10px; text-align:center; min-height:20px; }
+    .success { display:none; text-align:center; padding:20px 0; }
+    .success.show { display:block; }
+    .form-content.hide { display:none; }
+    .success-globe { font-size:64px; display:block; animation:spinGlobe 2s ease infinite alternate; }
+    @keyframes spinGlobe { from{transform:rotate(-8deg)} to{transform:rotate(8deg)} }
+    .success h2 { font-family:'Pacifico',cursive; color:var(--gold); font-size:28px; margin:16px 0 8px; }
+    .success p { color:var(--muted); font-size:14px; line-height:1.7; }
+    .success .tagline { color:var(--jade); font-weight:600; margin-top:12px; font-size:13px; }
+    .reset-btn {
+      margin-top:24px; background:none; border:1px solid rgba(244,163,0,0.3);
+      border-radius:10px; padding:10px 24px; color:var(--gold); font-size:13px; font-weight:600;
+      cursor:pointer; transition:background 0.2s;
+    }
+    .reset-btn:hover { background:rgba(244,163,0,0.08); }
+    .footer { text-align:center; margin-top:24px; z-index:1; position:relative; font-size:12px; color:rgba(255,255,255,0.2); }
+    @media (max-width:480px) { .card{padding:28px 20px} .star-btn{font-size:30px} }
+  </style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="shooting-star" id="shooter"></div>
+
+<div class="card">
+  <div class="form-content" id="formContent">
+    <div class="badge">🏹 Sagittarius PO · Motor Insurance</div>
+    <h1>Rate the <span>Nomad</span> 🌍</h1>
+    <p class="subtitle">Anonymous feedback for your favourite wandering PO. No names, no tracking, just vibes. <em>Promise I won't read this mid-flight.</em></p>
+
+    <div class="section-label">Your Rating</div>
+    <div class="stars-row" id="starsRow">
+      <button class="star-btn" data-val="1" aria-label="1 star">★</button>
+      <button class="star-btn" data-val="2" aria-label="2 star">★</button>
+      <button class="star-btn" data-val="3" aria-label="3 star">★</button>
+      <button class="star-btn" data-val="4" aria-label="4 star">★</button>
+      <button class="star-btn" data-val="5" aria-label="5 star">★</button>
+    </div>
+    <p class="star-joke" id="starJoke">👆 Tap a star — I can take it, I've survived delayed flights before</p>
+
+    <hr class="divider" />
+    <div class="section-label">Your Thoughts</div>
+
+    <div class="field-group">
+      <label><span class="emoji">💪</span> What's my superpower?</label>
+      <textarea id="strength" placeholder="e.g. always knows where the exit row is AND the business requirements…"></textarea>
+    </div>
+    <div class="field-group">
+      <label><span class="emoji">🌱</span> Where can I level up?</label>
+      <textarea id="growth" placeholder="e.g. could improve landing meetings like they land planes — on time…"></textarea>
+    </div>
+
+    <div class="privacy">🔒 <span><strong>100% anonymous.</strong> No names, no emails, no passport numbers. Your secret is safer than my luggage.</span></div>
+
+    <button class="submit-btn" id="submitBtn" onclick="submitFeedback()">Launch Feedback 🚀</button>
+    <p class="error-msg" id="errorMsg"></p>
+  </div>
+
+  <div class="success" id="successScreen">
+    <span class="success-globe">🌏</span>
+    <h2>Feedback Received!</h2>
+    <p>Your thoughts are now somewhere between <strong>gate B42</strong> and my inbox. Thank you for taking 2 minutes — that's faster than airport security.</p>
+    <p class="tagline">✨ Safe travels and great karma ahead ✨</p>
+    <button class="reset-btn" onclick="resetForm()">Send Another Round ↩</button>
+  </div>
+</div>
+
+<div class="footer">No personal data collected · PO Nomad Edition · ☕ &amp; jet lag</div>
+
+<script>
+  // Generate stars
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div'); s.classList.add('star');
+    const size = Math.random()*2.5+0.5;
+    s.style.cssText=`width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--dur:${2+Math.random()*4}s;--op:${0.3+Math.random()*0.7};animation-delay:${Math.random()*5}s;`;
+    starsEl.appendChild(s);
+  }
+
+  const starJokes = [
+    "1 ⭐ — Ouch. Even my GPS gives me more credit than that.",
+    "2 ⭐ — Meh. Like a budget airline: got there, but no snacks.",
+    "3 ⭐ — Solid! Like a 3-hour layover — not great, not terrible.",
+    "4 ⭐ — Love it! Business class energy right there 🍾",
+    "5 ⭐ — LEGENDARY. I'm framing this above my suitcase collection. 🏆"
+  ];
+
+  let currentRating = 0;
+  const starBtns = document.querySelectorAll('.star-btn');
+  const starJokeEl = document.getElementById('starJoke');
+
+  starBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentRating = parseInt(btn.dataset.val);
+      updateStars(currentRating);
+      starJokeEl.textContent = starJokes[currentRating-1];
+      starJokeEl.style.color = 'var(--jade)';
+    });
+    btn.addEventListener('mouseenter', () => highlightStars(parseInt(btn.dataset.val)));
+    btn.addEventListener('mouseleave', () => updateStars(currentRating));
+  });
+
+  function highlightStars(val) {
+    starBtns.forEach(b => b.style.color = parseInt(b.dataset.val)<=val ? 'var(--gold-light)':'rgba(255,255,255,0.1)');
+  }
+  function updateStars(val) {
+    starBtns.forEach(b => { const a=parseInt(b.dataset.val)<=val; b.style.color=a?'var(--gold)':'rgba(255,255,255,0.1)'; b.classList.toggle('active',a); });
+  }
+  function shootStar() {
+    const s=document.getElementById('shooter'); s.classList.remove('animate'); void s.offsetWidth; s.classList.add('animate');
+  }
+
+  async function submitFeedback() {
+    const errorEl = document.getElementById('errorMsg');
+    errorEl.textContent = '';
+
+    if (currentRating === 0) {
+      starJokeEl.textContent = "🙈 C'mon, at least one star! My ego is fragile at altitude.";
+      starJokeEl.style.color = 'var(--coral)';
+      return;
+    }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = "Boarding... 🛫";
+
+    try {
+      const res = await fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          rating: currentRating,
+          strength: document.getElementById('strength').value.trim(),
+          growth: document.getElementById('growth').value.trim()
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Server error');
+
+      setTimeout(() => shootStar(), 200);
+      setTimeout(() => shootStar(), 700);
+      setTimeout(() => shootStar(), 1200);
+      setTimeout(() => {
+        document.getElementById('formContent').classList.add('hide');
+        document.getElementById('successScreen').classList.add('show');
+      }, 1400);
+
+    } catch (err) {
+      errorEl.textContent = '😬 Something went wrong: ' + err.message;
+      btn.disabled = false;
+      btn.textContent = 'Launch Feedback 🚀';
+    }
+  }
+
+  function resetForm() {
+    currentRating = 0; updateStars(0);
+    starJokeEl.textContent = "👆 Tap a star — I can take it, I've survived delayed flights before";
+    starJokeEl.style.color = 'var(--jade)';
+    document.getElementById('strength').value = '';
+    document.getElementById('growth').value = '';
+    document.getElementById('submitBtn').disabled = false;
+    document.getElementById('submitBtn').textContent = 'Launch Feedback 🚀';
+    document.getElementById('errorMsg').textContent = '';
+    document.getElementById('formContent').classList.remove('hide');
+    document.getElementById('successScreen').classList.remove('show');
+  }
+</script>
+</body>
+</html>

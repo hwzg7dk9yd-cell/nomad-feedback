@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nomad PO · Mission Control 🛰️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--navy:#0D1B2A;--deep:#091422;--gold:#F4A300;--gold-light:#FFD166;--coral:#FF6B6B;--jade:#2EC4B6;--cream:#FFF8F0;--card:#112233;--muted:#8899AA;--green:#4CAF50}
+    body{background:var(--navy);font-family:'Inter',sans-serif;min-height:100vh;padding:24px;color:var(--cream)}
+
+    /* Login */
+    .login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh}
+    .login-card{background:var(--card);border:1px solid rgba(244,163,0,0.2);border-radius:20px;padding:40px 36px;max-width:380px;width:100%;text-align:center}
+    .login-card h1{font-family:'Pacifico',cursive;color:var(--gold);font-size:26px;margin-bottom:8px}
+    .login-card p{color:var(--muted);font-size:13px;margin-bottom:28px}
+    input[type=password]{
+      width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);
+      border-radius:10px;padding:14px 16px;color:var(--cream);font-size:15px;outline:none;
+      transition:border-color 0.2s; margin-bottom:14px;
+    }
+    input[type=password]:focus{border-color:rgba(244,163,0,0.5)}
+    input[type=password]::placeholder{color:var(--muted)}
+    .login-btn{
+      width:100%;background:linear-gradient(135deg,var(--gold),#e6920a);border:none;
+      border-radius:12px;padding:14px;font-family:'Pacifico',cursive;font-size:17px;
+      color:var(--deep);cursor:pointer;transition:opacity 0.2s
+    }
+    .login-btn:hover{opacity:0.9}
+    .login-err{color:var(--coral);font-size:13px;margin-top:10px}
+
+    /* Dashboard */
+    #dashboard{display:none}
+    .top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;flex-wrap:wrap;gap:12px}
+    .top-bar h1{font-family:'Pacifico',cursive;color:var(--gold);font-size:26px}
+    .top-actions{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{
+      border:none;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:600;
+      cursor:pointer;transition:opacity 0.2s
+    }
+    .btn:hover{opacity:0.85}
+    .btn-gold{background:var(--gold);color:var(--deep)}
+    .btn-jade{background:var(--jade);color:var(--deep)}
+    .btn-danger{background:var(--coral);color:white;font-size:11px;padding:5px 10px;border-radius:6px}
+
+    /* Stats */
+    .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;margin-bottom:28px}
+    .stat-card{background:var(--card);border:1px solid rgba(244,163,0,0.15);border-radius:14px;padding:20px;text-align:center}
+    .stat-card .val{font-size:36px;font-family:'Pacifico',cursive;color:var(--gold);line-height:1}
+    .stat-card .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-top:6px}
+
+    /* Distribution */
+    .dist-bar-wrap{margin-bottom:28px}
+    .dist-bar-wrap h2{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px}
+    .dist-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+    .dist-label{font-size:13px;color:var(--cream);width:28px;text-align:right}
+    .dist-bar-bg{flex:1;background:rgba(255,255,255,0.06);border-radius:4px;height:14px;overflow:hidden}
+    .dist-bar-fill{height:100%;background:linear-gradient(to right,var(--gold),var(--gold-light));border-radius:4px;transition:width 0.6s ease}
+    .dist-count{font-size:12px;color:var(--muted);width:24px}
+
+    /* Feedback list */
+    .feed-header{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:14px}
+    .feed-item{
+      background:var(--card);border:1px solid rgba(255,255,255,0.06);border-radius:14px;
+      padding:18px 20px;margin-bottom:12px;position:relative;
+    }
+    .feed-item:hover{border-color:rgba(244,163,0,0.2)}
+    .feed-meta{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+    .feed-stars{color:var(--gold);font-size:18px;letter-spacing:2px}
+    .feed-date{font-size:11px;color:var(--muted)}
+    .feed-body{display:grid;gap:8px}
+    .feed-row{font-size:13px;line-height:1.6}
+    .feed-row .tag{font-weight:700;color:var(--jade);margin-right:6px}
+    .feed-row .tag.coral{color:var(--coral)}
+    .feed-empty{display:none}
+    .feed-row p{color:var(--muted);font-style:italic}
+    .del-btn{position:absolute;top:14px;right:14px}
+    .empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+    .empty-state span{font-size:48px;display:block;margin-bottom:16px}
+    .loading{text-align:center;color:var(--muted);padding:40px}
+    @media(max-width:480px){.top-bar{flex-direction:column;align-items:flex-start}}
+  </style>
+</head>
+<body>
+
+<!-- Login -->
+<div class="login-wrap" id="loginWrap">
+  <div class="login-card">
+    <h1>Mission Control 🛰️</h1>
+    <p>Only the nomad PO gets through this checkpoint.<br>Passport… or password? Either works.</p>
+    <input type="password" id="pwInput" placeholder="Enter password" onkeydown="if(event.key==='Enter')login()" />
+    <button class="login-btn" onclick="login()">Clear for Landing ✈️</button>
+    <p class="login-err" id="loginErr"></p>
+  </div>
+</div>
+
+<!-- Dashboard -->
+<div id="dashboard">
+  <div class="top-bar">
+    <h1>🏹 Feedback HQ</h1>
+    <div class="top-actions">
+      <button class="btn btn-jade" onclick="exportCsv()">⬇ Export CSV</button>
+      <button class="btn btn-gold" onclick="loadData()">↺ Refresh</button>
+      <button class="btn" style="background:rgba(255,255,255,0.08);color:var(--cream)" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="stats-grid" id="statsGrid">
+    <div class="stat-card"><div class="val" id="statTotal">–</div><div class="lbl">Total Responses</div></div>
+    <div class="stat-card"><div class="val" id="statAvg">–</div><div class="lbl">Avg Rating</div></div>
+    <div class="stat-card"><div class="val" id="statTopStar">–</div><div class="lbl">Most Common</div></div>
+  </div>
+
+  <div class="dist-bar-wrap">
+    <h2>Rating Distribution</h2>
+    <div id="distBars"></div>
+  </div>
+
+  <div class="feed-header">All Responses</div>
+  <div id="feedList"><div class="loading">🌍 Loading feedback from across the globe…</div></div>
+</div>
+
+<script>
+  let token = sessionStorage.getItem('admin_token') || '';
+
+  function login() {
+    const pw = document.getElementById('pwInput').value;
+    if (!pw) return;
+    fetch('/api/admin/login', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({password:pw})
+    })
+    .then(r=>r.json())
+    .then(d=>{
+      if(d.token){
+        token=d.token;
+        sessionStorage.setItem('admin_token',token);
+        document.getElementById('loginWrap').style.display='none';
+        document.getElementById('dashboard').style.display='block';
+        loadData();
+      } else {
+        document.getElementById('loginErr').textContent = d.error || 'Wrong password!';
+      }
+    })
+    .catch(()=>{ document.getElementById('loginErr').textContent='Connection error. Is the server running?'; });
+  }
+
+  function logout(){
+    token=''; sessionStorage.removeItem('admin_token');
+    document.getElementById('loginWrap').style.display='flex';
+    document.getElementById('dashboard').style.display='none';
+  }
+
+  // Auto-login if token exists
+  if(token){
+    document.getElementById('loginWrap').style.display='none';
+    document.getElementById('dashboard').style.display='block';
+    loadData();
+  }
+
+  function loadData(){
+    fetch('/api/admin/feedback',{headers:{'x-admin-token':token}})
+    .then(r=>{ if(r.status===401){logout();throw new Error('Unauthorized');} return r.json(); })
+    .then(renderDashboard)
+    .catch(e=>{ document.getElementById('feedList').innerHTML='<div class="loading">❌ '+e.message+'</div>'; });
+  }
+
+  function renderDashboard({stats, distribution, feedback}){
+    document.getElementById('statTotal').textContent = stats.total || 0;
+    document.getElementById('statAvg').textContent = stats.avg_rating ? stats.avg_rating+'⭐' : '–';
+
+    const topDist = distribution.reduce((a,b)=>b.count>a.count?b:a, {count:0,rating:0});
+    document.getElementById('statTopStar').textContent = topDist.rating ? topDist.rating+'⭐' : '–';
+
+    // Distribution bars
+    const maxCount = Math.max(...distribution.map(d=>d.count),1);
+    const distEl = document.getElementById('distBars');
+    distEl.innerHTML = [5,4,3,2,1].map(r=>{
+      const found = distribution.find(d=>d.rating===r);
+      const cnt = found ? found.count : 0;
+      const pct = Math.round((cnt/maxCount)*100);
+      return `<div class="dist-row">
+        <span class="dist-label">${r}★</span>
+        <div class="dist-bar-bg"><div class="dist-bar-fill" style="width:${pct}%"></div></div>
+        <span class="dist-count">${cnt}</span>
+      </div>`;
+    }).join('');
+
+    // Feedback list
+    const feedEl = document.getElementById('feedList');
+    if(!feedback.length){
+      feedEl.innerHTML='<div class="empty-state"><span>📭</span><p>No feedback yet. Share your link and let the responses roll in!</p></div>';
+      return;
+    }
+    feedEl.innerHTML = feedback.map(f=>{
+      const stars = '★'.repeat(f.rating)+'☆'.repeat(5-f.rating);
+      const date = new Date(f.submitted_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+      return `<div class="feed-item" id="fi-${f.id}">
+        <button class="btn btn-danger del-btn" onclick="deleteFeedback('${f.id}')">✕ Delete</button>
+        <div class="feed-meta">
+          <span class="feed-stars">${stars}</span>
+          <span class="feed-date">📅 ${date}</span>
+        </div>
+        <div class="feed-body">
+          ${f.strength ? `<div class="feed-row"><span class="tag">💪 Strength</span>${escHtml(f.strength)}</div>` : ''}
+          ${f.growth ? `<div class="feed-row"><span class="tag coral">🌱 Growth</span>${escHtml(f.growth)}</div>` : ''}
+          ${!f.strength && !f.growth ? '<div class="feed-row" style="color:var(--muted);font-style:italic">No written comments</div>' : ''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function deleteFeedback(id){
+    if(!confirm('Delete this entry? No undo, like a one-way flight.')) return;
+    fetch('/api/admin/feedback/'+id,{method:'DELETE',headers:{'x-admin-token':token}})
+    .then(()=>{ document.getElementById('fi-'+id)?.remove(); loadData(); });
+  }
+
+  function exportCsv(){
+    window.open('/api/admin/export?token='+token,'_blank');
+  }
+
+  function escHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+</script>
+</body>
+</html>
